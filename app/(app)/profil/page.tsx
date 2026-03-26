@@ -45,7 +45,13 @@ export default function ProfilPage() {
   async function addGoal() {
     if (!newGoal.trim()) return;
     const supabase = createClient();
-    const { data } = await supabase.from("goals").insert({ title: newGoal.trim() }).select().single();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { data } = await supabase
+      .from("goals")
+      .insert({ title: newGoal.trim(), user_id: user.id })
+      .select()
+      .single();
     if (data) setGoals((prev) => [...prev, data]);
     setNewGoal("");
   }

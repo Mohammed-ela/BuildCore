@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export default function ConnexionPage() {
+function ConnexionForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    searchParams.get("error") === "confirmation"
+      ? "Le lien de confirmation a expiré ou est invalide. Réessaie de te connecter."
+      : null
+  );
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -48,9 +53,7 @@ export default function ConnexionPage() {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium" style={{ color: "#ccc3d8" }}>
-            Email
-          </label>
+          <label className="text-sm font-medium" style={{ color: "#ccc3d8" }}>Email</label>
           <input
             type="email"
             value={email}
@@ -58,18 +61,12 @@ export default function ConnexionPage() {
             required
             placeholder="toi@example.com"
             className="rounded-lg px-3 py-2.5 text-sm outline-none transition-colors"
-            style={{
-              background: "#2a2a2a",
-              border: "1px solid #4a4455",
-              color: "#e5e2e1",
-            }}
+            style={{ background: "#2a2a2a", border: "1px solid #4a4455", color: "#e5e2e1" }}
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium" style={{ color: "#ccc3d8" }}>
-            Mot de passe
-          </label>
+          <label className="text-sm font-medium" style={{ color: "#ccc3d8" }}>Mot de passe</label>
           <input
             type="password"
             value={password}
@@ -77,11 +74,7 @@ export default function ConnexionPage() {
             required
             placeholder="••••••••"
             className="rounded-lg px-3 py-2.5 text-sm outline-none transition-colors"
-            style={{
-              background: "#2a2a2a",
-              border: "1px solid #4a4455",
-              color: "#e5e2e1",
-            }}
+            style={{ background: "#2a2a2a", border: "1px solid #4a4455", color: "#e5e2e1" }}
           />
         </div>
 
@@ -108,5 +101,13 @@ export default function ConnexionPage() {
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function ConnexionPage() {
+  return (
+    <Suspense>
+      <ConnexionForm />
+    </Suspense>
   );
 }

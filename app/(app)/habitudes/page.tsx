@@ -8,7 +8,7 @@ import AddHabitModal from "@/components/habits/AddHabitModal";
 import { getLast7Days } from "@/lib/utils";
 
 export default function HabitudesPage() {
-  const { habits, loading, toggleToday, addHabit, deleteHabit } = useHabits();
+  const { habits, loading, error, toggleToday, addHabit, deleteHabit } = useHabits();
   const [showModal, setShowModal] = useState(false);
   const last7Days = getLast7Days();
 
@@ -40,6 +40,12 @@ export default function HabitudesPage() {
           Nouvelle
         </button>
       </div>
+
+      {error && (
+        <p className="text-sm rounded-xl px-4 py-3" style={{ background: "#93000a22", color: "#ffb4ab" }}>
+          {error}
+        </p>
+      )}
 
       {/* Progress bar */}
       {habits.length > 0 && (

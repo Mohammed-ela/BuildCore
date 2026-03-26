@@ -6,7 +6,7 @@ import TaskList from "@/components/planner/TaskList";
 import AddTaskForm from "@/components/planner/AddTaskForm";
 
 export default function PlanificateurPage() {
-  const { tasks, loading, addTask, toggleTask, deleteTask } = useTasks();
+  const { tasks, loading, error, addTask, toggleTask, deleteTask } = useTasks();
 
   const completed = tasks.filter((t) => t.is_completed).length;
   const pct = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
@@ -24,6 +24,12 @@ export default function PlanificateurPage() {
           {formatDate(new Date())}
         </p>
       </div>
+
+      {error && (
+        <p className="text-sm rounded-xl px-4 py-3" style={{ background: "#93000a22", color: "#ffb4ab" }}>
+          {error}
+        </p>
+      )}
 
       {/* Day progress */}
       {tasks.length > 0 && (

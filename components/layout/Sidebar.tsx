@@ -10,7 +10,7 @@ import {
   BarChart2,
   User,
   LogOut,
-  Zap,
+  Dumbbell,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,7 @@ export default function Sidebar({ userName }: SidebarProps) {
           className="w-7 h-7 rounded-lg flex items-center justify-center"
           style={{ background: "#7c3aed" }}
         >
-          <Zap size={14} color="#ede0ff" />
+          <Dumbbell size={14} color="#ede0ff" />
         </div>
         <span
           className="text-base font-bold tracking-tight"

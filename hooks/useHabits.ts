@@ -11,15 +11,19 @@ type EntryRow = { habit_id: string; completed_at: string };
 export function useHabits() {
   const [habits, setHabits] = useState<HabitWithStreak[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchHabits = useCallback(async () => {
     const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setLoading(false); return; }
+
     const today = toISODate(new Date());
     const last7 = getLast7Days();
 
     const [{ data: rawHabits }, { data: entries }] = await Promise.all([
-      supabase.from("habits").select("*").eq("is_active", true).order("created_at"),
-      supabase.from("habit_entries").select("habit_id, completed_at").gte("completed_at", last7[0]),
+      supabase.from("habits").select("*").eq("user_id", user.id).eq("is_active", true).order("created_at"),
+      supabase.from("habit_entries").select("habit_id, completed_at").eq("user_id", user.id).gte("completed_at", last7[0]),
     ]);
 
     if (!rawHabits) { setLoading(false); return; }
@@ -51,35 +55,51 @@ export function useHabits() {
   useEffect(() => { fetchHabits(); }, [fetchHabits]);
 
   async function toggleToday(habitId: string) {
+    setError(null);
     const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
     const today = toISODate(new Date());
     const habit = habits.find((h) => h.id === habitId);
     if (!habit) return;
 
     if (habit.completedToday) {
-      await supabase
+      const { error: err } = await supabase
         .from("habit_entries")
         .delete()
         .eq("habit_id", habitId)
+        .eq("user_id", user.id)
         .eq("completed_at", today);
+      if (err) { setError("Erreur lors de la mise à jour."); return; }
     } else {
-      await supabase.from("habit_entries").insert({ habit_id: habitId, completed_at: today });
+      const { error: err } = await supabase
+        .from("habit_entries")
+        .insert({ habit_id: habitId, user_id: user.id, completed_at: today });
+      if (err) { setError("Erreur lors de la mise à jour."); return; }
     }
 
     await fetchHabits();
   }
 
   async function addHabit(data: { title: string; description?: string; color: string }) {
+    setError(null);
     const supabase = createClient();
-    await supabase.from("habits").insert(data);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const { error: err } = await supabase.from("habits").insert({ ...data, user_id: user.id });
+    if (err) { setError("Impossible d'ajouter l'habitude."); return; }
     await fetchHabits();
   }
 
   async function deleteHabit(id: string) {
+    setError(null);
     const supabase = createClient();
-    await supabase.from("habits").update({ is_active: false }).eq("id", id);
+    const { error: err } = await supabase.from("habits").update({ is_active: false }).eq("id", id);
+    if (err) { setError("Impossible de supprimer l'habitude."); return; }
     await fetchHabits();
   }
 
-  return { habits, loading, toggleToday, addHabit, deleteHabit, refetch: fetchHabits };
+  return { habits, loading, error, toggleToday, addHabit, deleteHabit, refetch: fetchHabits };
 }
