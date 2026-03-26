@@ -59,6 +59,11 @@ export function useChat() {
           body: JSON.stringify({ messages: apiMessages, sessionId }),
         });
 
+        if (res.status === 429) {
+          const data = await res.json();
+          throw new Error(data.detail ?? "Limite de messages atteinte.");
+        }
+
         if (!res.ok) throw new Error("Erreur serveur");
 
         const data = await res.json();
@@ -66,8 +71,8 @@ export function useChat() {
           ...prev,
           { id: crypto.randomUUID(), role: "assistant", content: data.content },
         ]);
-      } catch {
-        setError("Impossible de contacter le coach. Réessaie.");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Impossible de contacter le coach. Réessaie.");
       } finally {
         setLoading(false);
       }

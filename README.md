@@ -2,6 +2,8 @@
 
 Personal coaching web app powered by AI. Helps you build discipline, track habits, plan your day, and measure progress over time.
 
+**Live demo → [build-core-fl2ua727d-mohammeds-projects-fc3478d2.vercel.app](https://build-core-fl2ua727d-mohammeds-projects-fc3478d2.vercel.app)**
+
 ## Features
 
 - **Tableau de bord** — Daily overview with habit completion, streak, and task progress

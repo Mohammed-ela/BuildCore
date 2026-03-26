@@ -18,6 +18,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
     }
 
+    // Rate limiting — max 10 user messages per day
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const { count } = await supabase
+      .from("chat_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("role", "user")
+      .gte("created_at", startOfDay.toISOString());
+
+    if ((count ?? 0) >= 10) {
+      return NextResponse.json(
+        { error: "Limite atteinte", detail: "Tu as atteint la limite de 10 messages par jour. Reviens demain !" },
+        { status: 429 }
+      );
+    }
+
     // Fetch user profile for context
     const { data: profile } = await supabase
       .from("profiles")
