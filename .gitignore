@@ -45,3 +45,5 @@ next-env.d.ts
 
 # sensitive docs
 cred.md
+AGENTS.md
+CLAUDE.md
