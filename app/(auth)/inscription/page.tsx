@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Mail } from "lucide-react";
 
 export default function InscriptionPage() {
-  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,8 +37,51 @@ export default function InscriptionPage() {
       return;
     }
 
-    router.push("/tableau-de-bord");
-    router.refresh();
+    setEmailSent(true);
+  }
+
+  if (emailSent) {
+    return (
+      <div
+        className="rounded-2xl p-8 flex flex-col items-center gap-5 text-center"
+        style={{ background: "#201f1f", border: "1px solid #4a4455" }}
+      >
+        <div
+          className="w-14 h-14 rounded-2xl flex items-center justify-center"
+          style={{ background: "#7c3aed33" }}
+        >
+          <Mail size={24} color="#d2bbff" />
+        </div>
+
+        <div>
+          <h2
+            className="text-lg font-semibold"
+            style={{ fontFamily: "Manrope, sans-serif", color: "#e5e2e1" }}
+          >
+            Vérifie ta boîte mail
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed" style={{ color: "#ccc3d8" }}>
+            Un lien de confirmation a été envoyé à{" "}
+            <span className="font-medium" style={{ color: "#d2bbff" }}>{email}</span>.
+          </p>
+          <p className="mt-1 text-sm" style={{ color: "#958da1" }}>
+            Clique sur le lien dans l&apos;email pour activer ton compte, puis reviens te connecter.
+          </p>
+        </div>
+
+        <Link
+          href="/connexion"
+          className="w-full rounded-xl py-2.5 text-sm font-semibold text-center transition-opacity hover:opacity-80"
+          style={{ background: "#7c3aed", color: "#ede0ff" }}
+        >
+          Aller à la connexion
+        </Link>
+
+        <p className="text-xs" style={{ color: "#958da1" }}>
+          Tu ne trouves pas l&apos;email ? Vérifie tes spams.
+        </p>
+      </div>
+    );
   }
 
   return (

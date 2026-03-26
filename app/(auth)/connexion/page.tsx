@@ -21,7 +21,11 @@ export default function ConnexionPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
-      setError("Email ou mot de passe incorrect.");
+      if (error.message.toLowerCase().includes("email not confirmed")) {
+        setError("Ton email n'est pas encore confirmé. Consulte ta boîte mail et clique sur le lien de confirmation.");
+      } else {
+        setError("Email ou mot de passe incorrect.");
+      }
       setLoading(false);
       return;
     }
